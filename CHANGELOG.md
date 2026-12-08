@@ -20,7 +20,14 @@ All notable changes to `n8n-nodes-stocklake`. The format follows
     Holdings no longer split the refused batch in halves down to single symbols (about 2N-1
     refused requests): they ask once more for as many symbols as there are calls left, read
     those and mark the rest of the symbols as failed with the same text.
-  - 429 (pacing, a guest limit, a rejected key) and 401 behave as before.
+  - 429 (pacing, a guest limit, a rejected key) and 401 behave as before. A limit refusal
+    is not an HTTP error any more, so its error item (Continue On Fail) carries no
+    `httpCode` of `429`.
+  - Check Holdings and Compare keep the quotes already read when a later batch hits the
+    daily limit; the symbols not read are listed as failed with the limit text.
+  - The dropdown loaders (symbol picker with your watchlist, sectors, presets) treat a limit
+    refusal as a failed load: the shipped lists are offered and the next try is after a
+    minute, not after the 5 minutes of a good answer.
 - Answers with fields that can now be null (insider counts and values, institutional
   ownership), a `coverage` / note field, a clamped `days` and an empty price history of a
   new listing are covered by tests; nothing in the node reads those fields as numbers.

@@ -90,13 +90,17 @@ interface StockRead {
 	/** Symbols whose request failed, with why. */
 	failed: Map<string, string>;
 	firstError?: NodeFailure;
+	/** Set when an error that every further call would hit too (a limit, a credential) came
+	 * after something was read: the symbols not read yet fail with it, without a request. */
+	ended?: NodeFailure;
 }
 
 /**
  * Reads the stocks of one batch (at most 25 symbols). A request that fails because of
  * its arguments is split in halves until the symbol that causes it stands alone, so one
  * bad symbol costs only itself. A failure that would repeat for every symbol (limit,
- * credential) ends the run instead.
+ * credential) ends the run instead: it is thrown when nothing was read yet, else the
+ * quotes already read are kept and the rest of the symbols fail with it.
  *
  * "Not enough calls left today" is neither: the batch costs one call per ticker and
  * nothing is wrong with any symbol, so halving it would only collect refusals (about
@@ -121,7 +125,14 @@ async function readBatch(
 		return;
 	}
 	const { error } = attempt;
-	if (endsTheRun(this, error)) throw error;
+	if (endsTheRun(this, error)) {
+		// Nothing read yet: the run fails with it. Otherwise what was read is kept and the
+		// symbols that were not are listed as failed, as with any other failure.
+		if (out.stocks.length === 0 && out.missing.size === 0) throw error;
+		out.ended = error;
+		for (const symbol of batch) out.failed.set(symbol, error.message);
+		return;
+	}
 	out.firstError ??= error;
 	const short = batchRefusalOf(error);
 	if (short) {
@@ -151,6 +162,10 @@ async function readStocks(
 ): Promise<StockRead & { find: (symbol: string) => IDataObject | undefined }> {
 	const out: StockRead = { stocks: [], missing: new Set(), failed: new Map() };
 	for (const batch of chunk(symbols, SYMBOLS_PER_CALL)) {
+		if (out.ended) {
+			for (const symbol of batch) out.failed.set(symbol, out.ended.message);
+			continue;
+		}
 		await readBatch.call(this, batch, itemIndex, out);
 	}
 	if (out.stocks.length === 0 && out.missing.size === 0 && out.firstError !== undefined) {

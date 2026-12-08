@@ -7,7 +7,12 @@ import type {
 } from 'n8n-workflow';
 import { NodeApiError } from 'n8n-workflow';
 
-import { STOCKLAKE_MCP_URL, STOCKLAKE_SEARCH_URL, USER_AGENT } from './GenericFunctions';
+import {
+	STOCKLAKE_MCP_URL,
+	STOCKLAKE_SEARCH_URL,
+	USER_AGENT,
+	limitRefusal,
+} from './GenericFunctions';
 import { FALLBACK_VALUES, toOptions } from './optionLists';
 
 /**
@@ -119,7 +124,8 @@ function parseJson(text: string): IDataObject | undefined {
 	}
 }
 
-/** One tool call from a dropdown loader. Throws on an HTTP failure (401, 429, network). */
+/** One tool call from a dropdown loader. Throws on an HTTP failure (401, 429, network) and
+ * on a refusal at the daily limit. */
 async function call(
 	ctx: ILoadOptionsFunctions,
 	toolName: string,
@@ -161,6 +167,12 @@ async function call(
 	const body = (full.body ?? {}) as IDataObject;
 	const result = body.result as IDataObject | undefined;
 	const answer: ProbeAnswer = { dailyLimit: headerNumber(full.headers, 'x-ratelimit-limit') };
+
+	// A refusal at the daily limit (HTTP 200, isError, plain text) names no values and holds
+	// no payload; read as an answer it would look like "ok, nothing there" and be cached for
+	// as long as a good answer. Throwing makes every caller treat it as a failed load.
+	const refusal = limitRefusal(result as Parameters<typeof limitRefusal>[0], full.headers);
+	if (refusal) throw new Error(refusal.text.message);
 
 	let payload = result?.structuredContent as IDataObject | undefined;
 	if (!payload) {

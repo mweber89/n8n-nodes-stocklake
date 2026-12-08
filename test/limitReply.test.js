@@ -8,8 +8,9 @@ const { StocklakeTrigger } = require('../dist/nodes/StocklakeTrigger/StocklakeTr
 const generic = require('../dist/nodes/Stocklake/GenericFunctions');
 const poll = require('../dist/nodes/StocklakeTrigger/poll');
 const { insiderSales } = require('../dist/nodes/Stocklake/composites');
-const { createFakeMcp, loadNode, runNode } = require('./helpers/fakeMcp');
+const { createFakeMcp, loadNode, runNode, runLoader } = require('./helpers/fakeMcp');
 const { runPoll } = require('./helpers/fakePoll');
+const loaders = require('../dist/nodes/Stocklake/loadOptions');
 const { DAILY_SHORT, DAILY_FIRST, notEnough, limitReply } = require('./fixtures/limitReplies');
 
 /**
@@ -276,6 +277,43 @@ test('Check Holdings with fewer calls left than holdings: reads what fits, no ha
 	assert.match(rows.find((r) => r.found === false).error, /Not enough calls left today/);
 });
 
+test('Check Holdings: a daily limit in a later batch keeps the quotes already read (60 holdings, 30 calls)', async () => {
+	const fake = createFakeMcp({
+		get_stocks: allowance(30),
+		get_earnings_calendar: { results: [], count: 0 },
+	});
+	const lots = tickers(60).map((symbol) => ({ symbol, quantity: 1 }));
+	const output = await run({
+		params: lots.map((h) => ({
+			resource: 'portfolio',
+			operation: 'checkHoldings',
+			holdingSymbol: h.symbol,
+			holdingQuantity: h.quantity,
+			holdingCost: '',
+		})),
+		items: lots.map((json) => ({ json })),
+		fake,
+	});
+	const rows = output[0].map((i) => i.json);
+	const holdings = rows.filter((r) => r.kind === 'holding');
+	// 25 in the first batch, 5 of the second (what was left), nothing of the rest.
+	assert.equal(holdings.filter((r) => r.found !== false).length, 30);
+	const failed = holdings.filter((r) => r.found === false);
+	assert.equal(failed.length, 30);
+	assert.ok(failed.some((r) => /^Not enough calls left today/.test(r.error)));
+	assert.ok(failed.some((r) => /^Daily limit reached/.test(r.error)));
+	const summary = rows.find((r) => r.kind === 'summary');
+	assert.equal(summary.failed, 30);
+	// Batch 1 (25), batch 2 refused and asked again (5), batch 3 refused as daily: 4 requests,
+	// and no request after the run stopped.
+	assert.equal(fake.calls.filter((c) => c.toolName === 'get_stocks').length, 4);
+});
+
+test('Compare: a daily limit with nothing read still fails the run', async () => {
+	const fake = createFakeMcp({ get_stocks: () => limitReply(DAILY_SHORT, 0) });
+	await assert.rejects(run({ params: compare(list(5)), fake }), /Daily limit reached/);
+});
+
 // ------------------------------------------------ other answers are not mistaken for it
 
 test('a tool error that merely mentions a limit is not a stop', async () => {
@@ -467,4 +505,42 @@ test('Trigger: an insider answer with null counts and null transaction fields do
 	assert.equal(await runPoll(trigger, opts), null);
 	now += 3_600_000;
 	assert.equal(await runPoll(trigger, opts), null);
+});
+
+// ------------------------------------------------------- dropdown loaders at the limit
+
+test('watchlist loader: a limit refusal is a failed load (short cache), not an empty watchlist for 5 minutes', async () => {
+	loaders.clearOptionCache();
+	let refused = true;
+	const fake = createFakeMcp(
+		{
+			get_watchlist: () =>
+				refused
+					? limitReply(DAILY_SHORT, 0)
+					: { count: 1, items: [{ symbol: 'RKLB', name: 'Rocket Lab' }] },
+		},
+		{ dailyLimit: 5000 },
+	);
+	const first = await runLoader(loaders.searchSymbolsWithWatchlist, { fake, filter: '' });
+	assert.deepEqual(first.results, []);
+
+	const realNow = Date.now;
+	try {
+		// Past the 60 s failure cache, far inside the 5 minute success cache.
+		Date.now = () => realNow() + 61_000;
+		refused = false;
+		const second = await runLoader(loaders.searchSymbolsWithWatchlist, { fake, filter: '' });
+		assert.deepEqual(second.results.map((r) => r.value), ['RKLB']);
+	} finally {
+		Date.now = realNow;
+		loaders.clearOptionCache();
+	}
+});
+
+test('option loaders: a limit refusal falls back to the shipped lists', async () => {
+	loaders.clearOptionCache();
+	const fake = createFakeMcp({ get_screener: () => limitReply(DAILY_SHORT, 0) });
+	const sectors = await runLoader(loaders.getSectors, { fake });
+	assert.ok(sectors.length > 5, 'the shipped sector list is offered');
+	loaders.clearOptionCache();
 });
