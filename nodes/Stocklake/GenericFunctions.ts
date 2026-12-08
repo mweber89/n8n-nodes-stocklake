@@ -49,7 +49,8 @@ interface ApiErrorText {
  *
  *   1. HTTP non-2xx        — bad/inactive key (401), rate limit (429). Thrown by
  *                            the HTTP helper before we ever see a body.
- *   2. result.isError      — tier rejection (`pro_required`) and unknown-tool or
+ *   2. result.isError      — tier rejection (`pro_required`), the daily-limit refusal
+ *                            (plain text, see `limitRefusal`) and unknown-tool or
  *                            bad-argument errors. HTTP is 200 and there is NO
  *                            structuredContent; the payload is a JSON string
  *                            (or, for unknown-tool, plain text) in content[0].text.
@@ -388,6 +389,89 @@ export function describeRateLimit(
 }
 
 // ---------------------------------------------------------------------------
+// A refusal at the limit that arrives as a tool result (HTTP 200, isError)
+// ---------------------------------------------------------------------------
+
+/** What a tool call answered at the daily limit. Since GH #563 Stocklake no longer sends
+ * 429 for it: the answer is HTTP 200 with `isError: true` and plain text (no
+ * structuredContent), and the call is not billed. Two texts:
+ *   daily   "Daily limit reached (N calls/day for tier '...')". The first one of a UTC day
+ *           may carry a Pro offer after it; the node leaves the offer out of its error.
+ *   batch   "Not enough calls left today (X of N for tier '...'): ..." A request that
+ *           costs one call per ticker costs more than what is left; a smaller one fits. */
+export interface LimitRefusal {
+	kind: 'daily' | 'batch';
+	text: ApiErrorText;
+	/** Calls left today, read from the text (batch only), else from the response headers. */
+	remaining?: number;
+}
+
+const DAILY_REFUSAL = /^\s*Daily limit reached \(/i;
+const BATCH_REFUSAL = /^\s*Not enough calls left today \(/i;
+
+/** The first sentence of the API's text, without its final full stop. The text after it
+ * (reset time, a Pro offer) is for a person reading a chat, not for an n8n error. */
+function firstSentence(text: string): string {
+	const flat = text.trim();
+	const end = /^([\s\S]*?)\.(?:\s|$)/.exec(flat);
+	return (end ? end[1] : flat).replace(/\s+/g, ' ').slice(0, 300).trim();
+}
+
+/** Tool results the API sends when a call is over the daily limit, or undefined for
+ * any other answer. Headers are those of the response (version 2 only). */
+export function limitRefusal(
+	result: McpToolResult | undefined,
+	headers: IDataObject | undefined,
+): LimitRefusal | undefined {
+	if (!result?.isError) return undefined;
+	const text = result.content?.[0]?.text ?? '';
+	if (DAILY_REFUSAL.test(text)) {
+		const headline = firstSentence(text);
+		const named = /\((\d+) calls\/day/.exec(headline);
+		const limit: RateLimit = {
+			kind: 'daily',
+			limit: named ? Number(named[1]) : headerNumber(headers, 'x-ratelimit-limit'),
+			remaining: 0,
+			resetAt: headerNumber(headers, 'x-ratelimit-reset'),
+			waitMs: 0,
+		};
+		return { kind: 'daily', remaining: 0, text: describeRateLimit(limit, { error: headline }, 0) };
+	}
+	if (BATCH_REFUSAL.test(text)) {
+		const headline = firstSentence(text);
+		const counted = /\((\d+) of \d+/.exec(headline);
+		const remaining = counted ? Number(counted[1]) : headerNumber(headers, 'x-ratelimit-remaining');
+		const limit: RateLimit = {
+			kind: 'batch',
+			limit: headerNumber(headers, 'x-ratelimit-limit'),
+			remaining,
+			resetAt: headerNumber(headers, 'x-ratelimit-reset'),
+			waitMs: 0,
+		};
+		const described = describeRateLimit(limit, { error: headline }, 0);
+		return {
+			kind: 'batch',
+			remaining,
+			text: {
+				...described,
+				message: `${headline}. Ask for fewer symbols: lower Limit, or send fewer tickers.`,
+			},
+		};
+	}
+	return undefined;
+}
+
+/** Errors of a batch refusal, with the calls that were left. A caller that splits a batch
+ * (Compare, Check Holdings) reads this instead of halving down to single symbols. */
+const batchRefusals = new WeakMap<object, { remaining?: number }>();
+
+/** Whether this error is the "Not enough calls left today" refusal of a batch, and how many
+ * calls were left. Not set by anything else, including a 429. */
+export function batchRefusalOf(error: unknown): { remaining?: number } | undefined {
+	return typeof error === 'object' && error !== null ? batchRefusals.get(error) : undefined;
+}
+
+// ---------------------------------------------------------------------------
 // What one execution has seen
 // ---------------------------------------------------------------------------
 
@@ -706,6 +790,18 @@ export async function stocklakeApiRequest(
 	if (remaining !== undefined) state.remaining = remaining;
 	const dailyLimit = headerNumber(headers, 'x-ratelimit-limit');
 	if (dailyLimit !== undefined) state.dailyLimit = dailyLimit;
+
+	// A refusal at the limit is an isError result, not a 429 (see limitRefusal).
+	const refusal = limitRefusal(response?.result, headers);
+	if (refusal) {
+		if (refusal.text.stopsRun) state.stopped = refusal.text;
+		const error = new NodeOperationError(this.getNode(), refusal.text.message, {
+			itemIndex,
+			description: refusal.text.description,
+		});
+		if (refusal.kind === 'batch') batchRefusals.set(error, { remaining: refusal.remaining });
+		throw error;
+	}
 
 	const payload = interpretResponse(this.getNode(), response, itemIndex, callContext);
 	if (settings.version2) addPlanHints(this, toolName, payload);

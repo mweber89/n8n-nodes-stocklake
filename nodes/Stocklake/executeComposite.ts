@@ -3,7 +3,12 @@ import { NodeApiError, NodeOperationError } from 'n8n-workflow';
 
 import { csvItem, csvSubject } from './csv';
 import type { CsvOptions } from './csv';
-import { runStopped, stocklakeApiRequest } from './GenericFunctions';
+import {
+	allowanceSeen,
+	batchRefusalOf,
+	runStopped,
+	stocklakeApiRequest,
+} from './GenericFunctions';
 import {
 	COMPARE_MAX_SYMBOLS,
 	COMPARE_MIN_SYMBOLS,
@@ -92,12 +97,19 @@ interface StockRead {
  * its arguments is split in halves until the symbol that causes it stands alone, so one
  * bad symbol costs only itself. A failure that would repeat for every symbol (limit,
  * credential) ends the run instead.
+ *
+ * "Not enough calls left today" is neither: the batch costs one call per ticker and
+ * nothing is wrong with any symbol, so halving it would only collect refusals (about
+ * 2N-1 requests). The batch is asked once more with as many symbols as there are calls
+ * left; the rest are marked failed with the refusal's text. `refused` is set on that
+ * second ask, which is never split again.
  */
 async function readBatch(
 	this: IExecuteFunctions,
 	batch: string[],
 	itemIndex: number,
 	out: StockRead,
+	refused = false,
 ): Promise<void> {
 	const attempt = await request(this, 'get_stocks', { symbols: batch }, itemIndex);
 	if (attempt.error === undefined) {
@@ -111,6 +123,17 @@ async function readBatch(
 	const { error } = attempt;
 	if (endsTheRun(this, error)) throw error;
 	out.firstError ??= error;
+	const short = batchRefusalOf(error);
+	if (short) {
+		const fits = short.remaining ?? allowanceSeen(this).remainingCalls ?? 0;
+		if (!refused && fits > 0 && fits < batch.length) {
+			await readBatch.call(this, batch.slice(0, fits), itemIndex, out, true);
+			for (const symbol of batch.slice(fits)) out.failed.set(symbol, error.message);
+			return;
+		}
+		for (const symbol of batch) out.failed.set(symbol, error.message);
+		return;
+	}
 	if (error instanceof NodeOperationError && batch.length > 1) {
 		const half = Math.ceil(batch.length / 2);
 		await readBatch.call(this, batch.slice(0, half), itemIndex, out);

@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-stocklake",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "n8n community nodes for Stocklake: stock market data with quotes delayed about 15 minutes, technical indicators, fundamentals, insider activity, SEC filings, earnings, AI-synthesized research, macro and sector outlook, and a trigger that starts a workflow on signals, earnings, filings, insider purchases, RSI crossings and price moves.",
   "keywords": [
     "n8n-community-node-package",

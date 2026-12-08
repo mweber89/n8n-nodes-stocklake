@@ -4,7 +4,26 @@ All notable changes to `n8n-nodes-stocklake`. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.0.1] - unreleased
+
+### Fixed
+
+- **Stocklake's new daily-limit reply.** A call over the daily limit is no longer answered
+  with HTTP 429 but with a normal reply marked as an error (HTTP 200, `isError`, plain text,
+  not billed). Before this version the node read that as a plain failure of one item.
+  - `Daily limit reached (...)` ends the run like the old 429 did: no retry, no splitting of
+    batches, the error says it resets at 00:00 UTC, and every later call of the run fails at
+    once without a request. A Pro offer that the first such reply of a day may carry is not
+    put into the node error.
+  - `Not enough calls left today (...)` (a request that costs more than the calls left) is
+    not retried and says to ask for fewer symbols or a lower Limit. Compare and Check
+    Holdings no longer split the refused batch in halves down to single symbols (about 2N-1
+    refused requests): they ask once more for as many symbols as there are calls left, read
+    those and mark the rest of the symbols as failed with the same text.
+  - 429 (pacing, a guest limit, a rejected key) and 401 behave as before.
+- Answers with fields that can now be null (insider counts and values, institutional
+  ownership), a `coverage` / note field, a clamped `days` and an empty price history of a
+  new listing are covered by tests; nothing in the node reads those fields as numbers.
 
 ### Changed
 

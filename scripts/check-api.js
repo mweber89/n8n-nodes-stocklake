@@ -7,6 +7,9 @@
  *
  *   STOCKLAKE_FREE_KEY=sl_... STOCKLAKE_PRO_KEY=sl_... node scripts/check-api.js
  *
+ * `OFFLINE_ONLY=1 node scripts/check-api.js` runs only the limit reply checks at the end,
+ * against a fixture, without calling the API.
+ *
  * Keys are read from the environment only and never printed. This uses the daily
  * quota of the keys it is given (and 25 guest calls per IP), so it is a manual
  * check, not part of `npm test`.
@@ -15,14 +18,18 @@ const path = require('node:path');
 
 const root = path.join(__dirname, '..');
 const { Stocklake } = require(path.join(root, 'dist/nodes/Stocklake/Stocklake.node'));
-const { loadNode, runNode } = require(path.join(root, 'test/helpers/fakeMcp'));
+const { createFakeMcp, loadNode, runNode } = require(path.join(root, 'test/helpers/fakeMcp'));
 const { cases, v2Cases } = require(path.join(root, 'test/fixtures/operations'));
+const { DAILY_FIRST, notEnough, limitReply } = require(path.join(root, 'test/fixtures/limitReplies'));
 
-const tiers = [
-	['guest', null],
-	['free', process.env.STOCKLAKE_FREE_KEY],
-	['pro', process.env.STOCKLAKE_PRO_KEY],
-].filter(([name, key]) => name === 'guest' || key);
+// OFFLINE_ONLY=1 runs only the checks that need no API (the limit reply fixture).
+const tiers = process.env.OFFLINE_ONLY
+	? []
+	: [
+			['guest', null],
+			['free', process.env.STOCKLAKE_FREE_KEY],
+			['pro', process.env.STOCKLAKE_PRO_KEY],
+		].filter(([name, key]) => name === 'guest' || key);
 
 /** The node's own HTTP helpers, pointed at the real API. */
 function liveHelpers(key) {
@@ -134,6 +141,60 @@ function liveHelpers(key) {
 				failures++;
 				console.log(`FAIL   ${label}  ${String(error.message).split('\n')[0]}`);
 			}
+		}
+	}
+	// The limit reply (GH #563) cannot be provoked on purpose without using up a key, so the
+	// node is checked against the shape the server documents: HTTP 200, isError, plain text.
+	// Nothing here calls the API.
+	console.log('\n== limit reply (200 + isError), offline fixture');
+	const limitChecks = [
+		[
+			'Daily limit reached stops the run after one request',
+			async () => {
+				const fake = createFakeMcp({ get_stocks: limitReply(DAILY_FIRST, 0) });
+				await runNode(node, {
+					params: { resource: 'stock', operation: 'compare', symbols: 'AAPL,MSFT,NVDA,AMD' },
+					fake,
+					typeVersion: 2,
+				}).then(
+					() => {
+						throw new Error('expected an error');
+					},
+					(error) => {
+						if (!/^Daily limit reached \(/.test(error.message)) throw error;
+					},
+				);
+				if (fake.calls.length !== 1) throw new Error(`${fake.calls.length} requests, expected 1`);
+			},
+		],
+		[
+			'Not enough calls left is not halved down to single symbols',
+			async () => {
+				const fake = createFakeMcp({ get_stocks: limitReply(notEnough(2, 4, 100), 2) });
+				await runNode(node, {
+					params: { resource: 'stock', operation: 'compare', symbols: 'AAPL,MSFT,NVDA,AMD' },
+					fake,
+					typeVersion: 2,
+				}).then(
+					() => {
+						throw new Error('expected an error');
+					},
+					(error) => {
+						if (!/^Not enough calls left today \(/.test(error.message)) throw error;
+					},
+				);
+				// One refused request, one more for the 2 that fit (refused again by this fake).
+				if (fake.calls.length !== 2) throw new Error(`${fake.calls.length} requests, expected 2`);
+			},
+		],
+	];
+	for (const [label, check] of limitChecks) {
+		try {
+			await check();
+			console.log(`ok     ${label}`);
+		} catch (error) {
+			failures++;
+			console.log(`FAIL   ${label}  ${String(error.message).split('\n')[0]}`);
 		}
 	}
 	process.exit(failures ? 1 : 0);

@@ -18,17 +18,21 @@
  *   tool name -> canned structured response (or a function of the arguments).
  *   A response of the form `{ __rpcError: {...} }`, `{ __toolError: text }` or
  *   `{ __httpError: {...} }` makes the fake fail the way the real server does.
+ *   `{ __toolError: text, __remaining: n }` also reports n as x-ratelimit-remaining, as
+ *   the real server does on a refusal at the limit (HTTP 200, isError, headers kept).
  */
 function createFakeMcp(tools = {}, { dailyLimit = 200, search = () => [] } = {}) {
 	const calls = [];
 	const searches = [];
 	const timeouts = [];
+	let remainingOverride;
 
 	async function handle(options, credentialName) {
 		if (options.method === 'GET' && String(options.url).endsWith('/api/search')) {
 			searches.push(options.qs?.q);
 			return { results: search(options.qs?.q) };
 		}
+		remainingOverride = undefined;
 		const result = await handleToolCall(options, credentialName);
 		// Like n8n with returnFullResponse: the body plus the response headers, as sent by the API.
 		return options.returnFullResponse
@@ -36,7 +40,9 @@ function createFakeMcp(tools = {}, { dailyLimit = 200, search = () => [] } = {})
 					statusCode: 200,
 					headers: {
 						'x-ratelimit-limit': String(dailyLimit),
-						'x-ratelimit-remaining': String(Math.max(0, dailyLimit - calls.length)),
+						'x-ratelimit-remaining': String(
+							remainingOverride ?? Math.max(0, dailyLimit - calls.length),
+						),
 					},
 					body: result,
 				}
@@ -77,6 +83,7 @@ function createFakeMcp(tools = {}, { dailyLimit = 200, search = () => [] } = {})
 			return { jsonrpc: '2.0', id: body.id, error: payload.__rpcError };
 		}
 		if (payload && payload.__toolError !== undefined) {
+			if (payload.__remaining !== undefined) remainingOverride = payload.__remaining;
 			return {
 				jsonrpc: '2.0',
 				id: body.id,
