@@ -15,7 +15,7 @@
     "trigger"
   ],
   "license": "MIT",
-  "homepage": "https://stocklake.dev",
+  "homepage": "https://www.stocklake.dev",
   "author": {
     "name": "Stocklake",
     "email": "api@stocklake.dev"
@@ -56,8 +56,8 @@
     "@types/node": "^20.19.43",
     "eslint": "9.29.0",
     "eslint-plugin-n8n-nodes-base": "^2.0.0",
-    "gulp": "^4.0.2",
-    "n8n-workflow": "*",
+    "gulp": "^5.0.1",
+    "n8n-workflow": "^2.50.9",
     "prettier": "^3.3.3",
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.35.0"
