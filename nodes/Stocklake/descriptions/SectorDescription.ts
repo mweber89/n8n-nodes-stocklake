@@ -13,7 +13,7 @@ const sectorOperationsBase: INodeProperties = {
 			name: 'Get Intelligence',
 			value: 'getIntelligence',
 			description:
-				'AI-assessed sector signal, cycle stage and rotation guidance — one sector or all 11 (requires Pro)',
+				'AI-assessed sector signal, cycle stage and rotation guidance - one sector or all 11 (requires Pro)',
 			action: 'Get sector intelligence',
 		},
 	],

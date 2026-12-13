@@ -4,8 +4,8 @@ Stock market data in n8n, and a trigger that starts a workflow when something ha
 
 [Stocklake](https://www.stocklake.dev) covers 3,500+ stocks and ETFs in the US, Europe and Asia: prices (delayed about 15 minutes), fundamentals, technical indicators, insider trades, SEC filings, earnings, news and macro data, plus Pro research and trade signals. This package adds two nodes to n8n:
 
-- **Stocklake** — 25 operations in 9 resources. Lists come back as one item per row, so they go straight into Filter, Sort, Split In Batches or a spreadsheet. Three operations (Compare, Snapshot, Check Holdings) combine several calls and shape the result inside n8n. It also works as a tool for an AI agent.
-- **Stocklake Trigger** — a polling trigger with six events (a new signal, earnings coming up, a new SEC filing, an insider purchase, an RSI crossing, a price move). Each event fires once.
+- **Stocklake** - 25 operations in 9 resources. Lists come back as one item per row, so they go straight into Filter, Sort, Split In Batches or a spreadsheet. Three operations (Compare, Snapshot, Check Holdings) combine several calls and shape the result inside n8n. It also works as a tool for an AI agent.
+- **Stocklake Trigger** - a polling trigger with six events (a new signal, earnings coming up, a new SEC filing, an insider purchase, an RSI crossing, a price move). Each event fires once.
 
 ![The Stocklake node: Stock, Get Many, five stocks as a table](https://raw.githubusercontent.com/mweber89/n8n-nodes-stocklake/main/assets/screenshots/node-get-many.png)
 

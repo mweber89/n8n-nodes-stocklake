@@ -69,7 +69,7 @@ export const SECTOR_OPTIONS: INodePropertyOptions[] = [
 	{ name: 'Utilities', value: 'Utilities' },
 ];
 
-/** A single-symbol Resource Locator field — "From list" searches Stocklake's public
+/** A single-symbol Resource Locator field - "From list" searches Stocklake's public
  * autocomplete (no key needed), "By ticker" accepts a raw symbol directly. */
 export function symbolLocatorField(
 	displayName: string,

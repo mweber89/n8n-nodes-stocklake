@@ -13,7 +13,7 @@ const watchlistOperationsBase: INodeProperties = {
 			name: 'Get',
 			value: 'get',
 			description:
-				"The caller's Stocklake watchlist, enriched with latest price, RSI and AI verdict (requires Pro). Read-only — starring is web-only, at stocklake.dev/dashboard.",
+				"The caller's Stocklake watchlist, enriched with latest price, RSI and AI verdict (requires Pro). Read-only - starring is web-only, at stocklake.dev/dashboard.",
 			action: 'Get watchlist',
 		},
 	],

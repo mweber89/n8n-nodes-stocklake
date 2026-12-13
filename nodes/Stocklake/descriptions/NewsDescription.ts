@@ -13,7 +13,7 @@ const newsOperationsBase: INodeProperties = {
 			name: 'Get Feed',
 			value: 'getFeed',
 			description:
-				'Top AI-flagged news across every tracked stock — a market-wide briefing, not per-symbol (requires Pro). For one stock, use Stock → Get News instead.',
+				'Top AI-flagged news across every tracked stock - a market-wide briefing, not per-symbol (requires Pro). For one stock, use Stock → Get News instead.',
 			action: 'Get news feed',
 		},
 	],

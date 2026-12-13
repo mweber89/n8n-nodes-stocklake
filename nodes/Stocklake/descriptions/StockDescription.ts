@@ -13,7 +13,7 @@ const stockOperationsBase: INodeProperties = {
 			name: 'Get',
 			value: 'get',
 			description:
-				'Price, fundamentals and technical indicators for one stock (free — Pro unlocks rating, signals breakdown, relative strength and AI verdict on the same call)',
+				'Price, fundamentals and technical indicators for one stock (free - Pro unlocks rating, signals breakdown, relative strength and AI verdict on the same call)',
 			action: 'Get a stock',
 		},
 		{
@@ -52,7 +52,7 @@ const stockOperationsBase: INodeProperties = {
 			name: 'Get Research',
 			value: 'getResearch',
 			description:
-				'Full AI research bundle for one stock — summary, key points, risks, news, insider and signal context in a single call (requires Pro)',
+				'Full AI research bundle for one stock - summary, key points, risks, news, insider and signal context in a single call (requires Pro)',
 			action: 'Get stock research',
 		},
 	],
@@ -116,7 +116,7 @@ export const stockFields: INodeProperties[] = [
 		default: 90,
 		typeOptions: { minValue: 1, maxValue: 730 },
 		description:
-			'History window in days (max 730). Returns every indicator together — there is no way to request a single indicator.',
+			'History window in days (max 730). Returns every indicator together - there is no way to request a single indicator.',
 		displayOptions: {
 			show: { resource: ['stock'], operation: ['getIndicatorHistory'] },
 		},

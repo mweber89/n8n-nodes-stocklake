@@ -6,6 +6,35 @@ All notable changes to `n8n-nodes-stocklake`. The format follows
 
 ## [2.0.1] - unreleased
 
+2.0.1 was prepared on 2026-12-09 but never reached npm (the publish run failed with
+`E404` on the upload); 2.0.0 is still the latest release. Everything below ships in 2.0.1.
+
+### Changed (December Stocklake release)
+
+- **Free limit is 100 calls a day, not 200.** Updated in the README, the node and
+  credential descriptions, the Trigger's call estimate (it now warns above 100 calls a
+  day for a free account), the templates and the tests.
+- **Free windows are 3 rows, not 5**, on Stock: Get News, Get Filings, Get Insider
+  Activity and Earnings: Get Calendar. The text of the operations and the Insider Purchase
+  event says so. A free key on Insider Purchase reads the 3 newest insider filings per
+  stock (Pro 50), so with a busy stock it can miss a purchase that newer filings push out
+  before the next check.
+- Sign-in is described as an emailed link or a 6-digit code (it was "magic link" only).
+- README: Stocklake now has 23 tools (13 free, 10 Pro). The node still exposes 25
+  operations (22 of the tools and three combined ones). The 23rd tool, `update_watchlist`
+  (Pro), is the only one that changes anything; the node does not offer it on purpose, so a
+  workflow or an AI agent cannot change a watchlist through this node. A test pins this.
+- Links use the canonical host `www.stocklake.dev`.
+
+### Development
+
+- Dev dependencies: `npm audit` findings 31 -> 4 (none in `--omit=dev`, the package has no
+  runtime dependencies). `npm audit fix` without `--force`, `gulp` 4 -> 5 (it only copies
+  icons; `dist/` is byte-identical) and `n8n-workflow` pinned to `^2.50.9` (it was `*`).
+  The remaining 4 are dev-only, all through `zod` 3 pulled in by `n8n-workflow` and the
+  `@n8n/eslint-plugin-community-nodes` lint plugin: the advisory covers `zod` below 4.6.6
+  and `n8n-workflow` does not support `zod` 4.
+
 ### Fixed
 
 - **Stocklake's new daily-limit reply.** A call over the daily limit is no longer answered
@@ -39,7 +68,7 @@ All notable changes to `n8n-nodes-stocklake`. The format follows
   appeared only in `_meta.missing`, so a row could disappear unnoticed. It is still listed
   there and still counts as a call.
 - Stocklake Trigger: the Insider Purchase option says it works on a free key (Free reads
-  the 5 newest filings per stock, Pro 50).
+  the newest filings per stock, 3 since December; Pro 50).
 - README: Insider Purchase is a free event; a free key on a Pro event fails when the
   workflow is activated, not in an execution.
 

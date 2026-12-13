@@ -13,7 +13,7 @@ const signalOperationsBase: INodeProperties = {
 			name: 'Get Many',
 			value: 'getMany',
 			description:
-				'AI-screened stock ideas recently surfaced by the pipeline — news, sector screening, sentiment and social (requires Pro)',
+				'AI-screened stock ideas recently surfaced by the pipeline - news, sector screening, sentiment and social (requires Pro)',
 			action: 'Get many signals',
 		},
 	],
