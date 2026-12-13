@@ -34,8 +34,8 @@ const proAsGuest = {
 };
 const badKey = { error: 'Invalid or inactive API key', oauth: 'PREFERRED: use OAuth' };
 const dailyLimit = {
-	error: "Daily limit reached (200 calls/day for tier 'free')",
-	pro_upgrade: "Today's 200 Free calls are used. Pro has 5,000 calls a day: https://example.test",
+	error: "Daily limit reached (100 calls/day for tier 'free')",
+	pro_upgrade: "Today's 100 Free calls are used. Pro has 5,000 calls a day: https://example.test",
 };
 
 /** The same failure as n8n's HTTP helper can report it. */
@@ -113,7 +113,7 @@ for (const [shapeName, make] of Object.entries(shapes)) {
 
 	test(`${shapeName}: a daily limit (429) is reported with the API's own text, without the upsell`, async () => {
 		await assert.rejects(request(withKey(make(429, dailyLimit))), (err) => {
-			assert.match(err.message, /Daily limit reached \(200 calls\/day/);
+			assert.match(err.message, /Daily limit reached \(100 calls\/day/);
 			assert.match(err.description, /00:00 UTC/);
 			assert.doesNotMatch(`${err.message} ${err.description}`, /5,000|example\.test/);
 			return true;

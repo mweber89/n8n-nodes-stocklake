@@ -39,7 +39,7 @@ const WATCHLIST_TTL_MS = 5 * 60 * 1000;
 const FAILURE_TTL_MS = 60 * 1000;
 /** A value no tool accepts, used to make a tool name its accepted values. */
 const PROBE_VALUE = '__list_options__';
-/** Pro accounts have 5,000 calls a day, Free 200 (100 from December), guests 25. */
+/** Pro accounts have 5,000 calls a day, Free 100, guests 25. */
 const PRO_DAILY_LIMIT = 1000;
 
 interface CacheEntry {

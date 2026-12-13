@@ -45,7 +45,7 @@ const stockOperationsV2: INodePropertyOptions[] = [
 		name: 'Get Filings',
 		value: 'getFilings',
 		description:
-			'Latest SEC 8-K filings, newest first (free: the 5 most recent with what each covers; Pro: up to 25, with headline, summary and sentiment)',
+			'Latest SEC 8-K filings, newest first (free: the 3 most recent with what each covers; Pro: up to 25, with headline, summary and sentiment)',
 		action: 'Get stock filings',
 	},
 	{
@@ -133,7 +133,7 @@ const newFields: INodeProperties[] = [
 		default: 10,
 		typeOptions: { minValue: 1, maxValue: 25 },
 		description: 'Max number of filings to return (default 10, max 25)',
-		hint: 'Without Pro at most 5 filings are returned, whatever this is set to.',
+		hint: 'Without Pro at most 3 filings are returned, whatever this is set to.',
 		displayOptions: { show: { resource: ['stock'], operation: ['getFilings'] } },
 	},
 
@@ -201,7 +201,7 @@ const newFields: INodeProperties[] = [
 		default: 50,
 		typeOptions: { minValue: 1 },
 		description: 'Max number of results to return',
-		hint: 'Without Pro the API returns the 5 largest companies, whatever this is set to.',
+		hint: 'Without Pro the API returns the 3 largest companies, whatever this is set to.',
 		displayOptions: { show: { resource: ['earnings'], operation: ['getCalendar'] } },
 	},
 

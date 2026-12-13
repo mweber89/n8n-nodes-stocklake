@@ -46,7 +46,7 @@ function estimateField(): INodeProperties {
 const properties: INodeProperties[] = [
 	{
 		displayName:
-			'Starts the workflow when something happens in Stocklake. n8n\u2019s Poll Times wake the node every minute unless you change them, but the node only calls Stocklake when its minimum time between checks has passed (an hour by default). Every check uses calls of your daily allowance (200 for a free account, 5,000 for Pro). Quotes are delayed about 15 minutes. Connect a Stocklake credential: without one the node runs as a guest with 25 calls a day shared with others.',
+			'Starts the workflow when something happens in Stocklake. n8n\u2019s Poll Times wake the node every minute unless you change them, but the node only calls Stocklake when its minimum time between checks has passed (an hour by default). Every check uses calls of your daily allowance (100 for a free account, 5,000 for Pro). Quotes are delayed about 15 minutes. Connect a Stocklake credential: without one the node runs as a guest with 25 calls a day shared with others.',
 		name: 'credentialNotice',
 		type: 'notice',
 		default: '',
@@ -79,7 +79,7 @@ const properties: INodeProperties[] = [
 				name: 'Insider Purchase',
 				value: 'insider',
 				description:
-					'An insider buys shares above an amount (free; a free key reads the 5 newest filings per stock, Pro up to 50)',
+					'An insider buys shares above an amount (free; a free key reads the 3 newest filings per stock, Pro up to 50)',
 			},
 			{
 				name: 'New SEC Filing',

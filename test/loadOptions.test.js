@@ -120,7 +120,7 @@ test('presets: loaded, the Pro one is labelled, "None" is first', async () => {
 });
 
 test('presets: a free credential still sees High Conviction, marked Pro', async () => {
-	const fake = server({}, { dailyLimit: 200 });
+	const fake = server({}, { dailyLimit: 100 });
 	const options = await runLoader(loaders.getScreenerPresets, { fake });
 	assert.equal(options.find((o) => o.value === 'high_conviction').name, 'High Conviction (Pro)');
 });
@@ -250,7 +250,7 @@ test('the fallback holds every value version 1 offered, so nothing a workflow us
 // --- Pro-only tools, never for a credential that is not Pro --------------------
 
 test('a free credential never calls a Pro tool: signals and the watchlist', async () => {
-	const fake = server({}, { dailyLimit: 200 });
+	const fake = server({}, { dailyLimit: 100 });
 	await runLoader(loaders.getSignalSources, { fake });
 	await runLoader(loaders.getSignalDirections, { fake });
 	await runLoader(loaders.searchSymbolsWithWatchlist, { fake, filter: '' });
@@ -276,7 +276,7 @@ test('the tier comes from the daily limit the API reports, in any header casing'
 	const proFake = server({}, { dailyLimit: 5000 });
 	assert.equal(await loaders.isProCredential(ctxFor(proFake)), true);
 	loaders.clearOptionCache();
-	assert.equal(await loaders.isProCredential(ctxFor(server({}, { dailyLimit: 200 }))), false);
+	assert.equal(await loaders.isProCredential(ctxFor(server({}, { dailyLimit: 100 }))), false);
 	loaders.clearOptionCache();
 	assert.equal(await loaders.isProCredential(ctxFor(server({}, { dailyLimit: 100 }))), false);
 });
@@ -330,7 +330,7 @@ test('watchlist: matches come first when searching, without duplicates', async (
 test('search for a credential that is not Pro is the plain autocomplete, as before', async () => {
 	const fake = server(
 		{},
-		{ dailyLimit: 200, search: () => [{ symbol: 'AAPL', name: 'Apple Inc.' }] },
+		{ dailyLimit: 100, search: () => [{ symbol: 'AAPL', name: 'Apple Inc.' }] },
 	);
 	const typed = await runLoader(loaders.searchSymbolsWithWatchlist, { fake, filter: 'aap' });
 	assert.deepEqual(typed.results, [{ name: 'AAPL — Apple Inc.', value: 'AAPL' }]);

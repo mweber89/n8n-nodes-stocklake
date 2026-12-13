@@ -119,8 +119,19 @@ test('tier counts in the README match the operations the node defines', () => {
 
 	const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
 	assert.ok(
-		readme.includes(`exposes all ${all.length} (${free.size} free, ${pro} Pro)`),
-		`README must say "exposes all ${all.length} (${free.size} free, ${pro} Pro)"`,
+		readme.includes(`exposes ${all.length} operations (${free.size} free, ${pro} Pro)`),
+		`README must say "exposes ${all.length} operations (${free.size} free, ${pro} Pro)"`,
+	);
+	// The server has 23 tools (13 free, 10 Pro). The node covers 22 of them (not
+	// update_watchlist, the one tool that writes) plus three combined operations.
+	assert.ok(
+		readme.includes('Stocklake offers 23 tools: 13 available without Pro and 10 that need it'),
+		'README must give the server tool counts',
+	);
+	assert.ok(readme.includes('`update_watchlist`'), 'README must say the node leaves update_watchlist out');
+	assert.ok(
+		!Object.values(OPERATION_TOOLS).flat().includes('update_watchlist'),
+		'the node must not call update_watchlist',
 	);
 });
 
@@ -132,7 +143,7 @@ test('codex file: categories, aliases, documentation', () => {
 	assert.deepEqual(codex.categories, ['Finance & Accounting', 'Analytics', 'Data & Storage']);
 	assert.ok(codex.alias.length >= 10);
 	assert.ok(codex.alias.every((a) => a === a.toLowerCase()));
-	assert.ok(codex.resources.primaryDocumentation[0].url.startsWith('https://stocklake.dev/docs'));
+	assert.ok(codex.resources.primaryDocumentation[0].url.startsWith('https://www.stocklake.dev/docs'));
 	assert.ok(codex.resources.credentialDocumentation.length >= 1);
 	assert.ok(
 		fs.existsSync(path.join(root, 'dist/nodes/Stocklake/Stocklake.node.json')),
@@ -143,6 +154,6 @@ test('codex file: categories, aliases, documentation', () => {
 test('both credentials point at their documentation', () => {
 	const { StocklakeApi } = require('../dist/credentials/StocklakeApi.credentials');
 	const { StocklakeOAuth2Api } = require('../dist/credentials/StocklakeOAuth2Api.credentials');
-	assert.equal(new StocklakeApi().documentationUrl, 'https://stocklake.dev/docs#auth');
-	assert.equal(new StocklakeOAuth2Api().documentationUrl, 'https://stocklake.dev/docs#oauth');
+	assert.equal(new StocklakeApi().documentationUrl, 'https://www.stocklake.dev/docs#auth');
+	assert.equal(new StocklakeOAuth2Api().documentationUrl, 'https://www.stocklake.dev/docs#oauth');
 });

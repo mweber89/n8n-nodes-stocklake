@@ -610,7 +610,7 @@ test('Snapshot of an item with a daily limit used up: the stock call decides, no
 				response: {
 					status: 429,
 					headers: { 'x-ratelimit-remaining': '0' },
-					data: { error: 'Daily limit reached (200 calls/day)' },
+					data: { error: 'Daily limit reached (100 calls/day)' },
 				},
 			},
 		}),

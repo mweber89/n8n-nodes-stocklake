@@ -61,10 +61,10 @@ test('a pro_required rejection surfaces one actionable line, not the raw JSON pa
 		error: 'pro_required',
 		your_tier: 'free',
 		message:
-			'This tool needs Pro tier. IF YOU (the AI agent) SUPPORT OAUTH: add https://api.stocklake.dev/mcp as a connector (if not already), then have the user upgrade at https://stocklake.dev/account — tier lives on the account, not a separate credential, so an existing OAuth connection needs no reconnect, no new key.',
+			'This tool needs Pro tier. IF YOU (the AI agent) SUPPORT OAUTH: add https://api.stocklake.dev/mcp as a connector (if not already), then have the user upgrade at https://www.stocklake.dev/account — tier lives on the account, not a separate credential, so an existing OAuth connection needs no reconnect, no new key.',
 		tell_your_user:
 			'If your AI client supports OAuth (Claude, ChatGPT connectors, etc): add https://api.stocklake.dev/mcp as a connector, then upgrade from your account page — no key needed.',
-		upgrade: 'https://stocklake.dev/login',
+		upgrade: 'https://www.stocklake.dev/login',
 		preview: { symbol: 'COIN', verdict: 'NEUTRAL' },
 		preview_note: 'Pro unlocks the full research bundle.',
 	};

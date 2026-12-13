@@ -50,7 +50,7 @@ function failing(failures, then) {
 
 const tooMany = { error: 'Too many requests' };
 const dailyBody = {
-	error: "Daily limit reached (200 calls/day for tier 'free')",
+	error: "Daily limit reached (100 calls/day for tier 'free')",
 	pro_upgrade: 'Pro has a higher allowance: https://example.test',
 };
 
@@ -133,7 +133,7 @@ test('version 1 keeps its behaviour: a 429 is not retried', async () => {
 
 const daily = (remaining = '0') =>
 	http(429, dailyBody, {
-		'x-ratelimit-limit': '200',
+		'x-ratelimit-limit': '100',
 		'x-ratelimit-remaining': remaining,
 		'x-ratelimit-reset': String(Math.floor(Date.now() / 1000) + 5 * 3600),
 		'retry-after': '18000',
@@ -142,7 +142,7 @@ const daily = (remaining = '0') =>
 test('daily allowance used up: stops at once with when it resets, never retries', async () => {
 	const fake = createFakeMcp({ get_stock: () => daily() });
 	await assert.rejects(run({ params: stock(), fake }), (err) => {
-		assert.match(err.message, /Daily limit reached \(200 calls\/day/);
+		assert.match(err.message, /Daily limit reached \(100 calls\/day/);
 		assert.match(err.message, /Resets at 00:00 UTC/);
 		assert.match(err.description, /did not retry/);
 		assert.match(err.description, /about 5 hours/);
@@ -186,8 +186,8 @@ test('a batch the allowance cannot cover is told apart from a used-up day', asyn
 		get_stocks: () =>
 			http(
 				429,
-				{ error: 'Not enough calls left today (3 of 200 for tier free): this request can cost up to 25, one call per ticker. A smaller request still fits.' },
-				{ 'x-ratelimit-limit': '200', 'x-ratelimit-remaining': '3' },
+				{ error: 'Not enough calls left today (3 of 100 for tier free): this request can cost up to 25, one call per ticker. A smaller request still fits.' },
+				{ 'x-ratelimit-limit': '100', 'x-ratelimit-remaining': '3' },
 			),
 	});
 	const params = { resource: 'stock', operation: 'getMany', symbolSource: 'manual', symbols: 'AAPL,MSFT' };
@@ -223,12 +223,12 @@ test('a used-up guest limit also ends the run: later items make no request', asy
 // ------------------------------------------------------- remaining calls
 
 test('Include Remaining Calls adds _stocklake.remainingCalls to a whole-response item', async () => {
-	const fake = createFakeMcp({ get_stock: { symbol: 'AAPL', price: 1 } }, { dailyLimit: 200 });
+	const fake = createFakeMcp({ get_stock: { symbol: 'AAPL', price: 1 } }, { dailyLimit: 100 });
 	const output = await run({
 		params: stock('AAPL', { requestOptions: { includeRemainingCalls: true } }),
 		fake,
 	});
-	assert.deepEqual(output[0][0].json._stocklake, { remainingCalls: 199, dailyLimit: 200 });
+	assert.deepEqual(output[0][0].json._stocklake, { remainingCalls: 99, dailyLimit: 100 });
 	assert.equal(output[0][0].json.symbol, 'AAPL');
 });
 
@@ -254,7 +254,7 @@ test('Include Remaining Calls adds it to every row of a list', async () => {
 		fake,
 	});
 	assert.equal(output[0].length, 2);
-	for (const item of output[0]) assert.equal(item.json._stocklake.remainingCalls, 199);
+	for (const item of output[0]) assert.equal(item.json._stocklake.remainingCalls, 99);
 });
 
 test('the remaining-calls field is off by default', async () => {
@@ -562,13 +562,13 @@ test('hint: a capped list says what the cap is', async () => {
 		{
 			get_stock_filings: {
 				symbol: 'AAPL', filings: [],
-				items_note: 'Free returns the 5 most recent filings; Pro returns up to 25.',
+				items_note: 'Free returns the 3 most recent filings; Pro returns up to 25.',
 				pro_unlocks: 'Pro adds headline, summary and sentiment.',
 			},
 		},
 	);
 	assert.equal(hints.length, 2);
-	assert.match(hints.map((h) => h.message).join(' '), /Capped on this plan: Free returns the 5 most recent/);
+	assert.match(hints.map((h) => h.message).join(' '), /Capped on this plan: Free returns the 3 most recent/);
 });
 
 test('hint: many items with the same gap add one hint, not one per item', async () => {

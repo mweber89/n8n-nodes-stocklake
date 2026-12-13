@@ -45,7 +45,7 @@ const stockOperationsBase: INodeProperties = {
 			name: 'Get News',
 			value: 'getNews',
 			description:
-				'Recent news for one stock (free tier: up to 5 plain headlines; Pro: up to 50 articles with AI sentiment/summary/signal score)',
+				'Recent news for one stock (free tier: up to 3 plain headlines; Pro: up to 50 articles with AI sentiment/summary/signal score)',
 			action: 'Get stock news',
 		},
 		{
@@ -96,7 +96,7 @@ export const stockFields: INodeProperties[] = [
 		default: 50,
 		typeOptions: { minValue: 1 },
 		description: 'Max number of results to return',
-		hint: 'Free tier returns at most 5 articles regardless of this value. Pro returns up to 50.',
+		hint: 'Free tier returns at most 3 articles regardless of this value. Pro returns up to 50.',
 		displayOptions: { show: { resource: ['stock'], operation: ['getNews'] } },
 	},
 	{

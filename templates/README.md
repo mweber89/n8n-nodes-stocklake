@@ -5,7 +5,7 @@ Open one, click **Copy** and paste it onto an empty canvas (Ctrl+V), or use
 **⋮ > Import from File**. Each one has a sticky note with the set-up steps.
 
 Quotes are delayed about 15 minutes. A free Stocklake account is enough for all five
-(200 calls a day); connect it on every Stocklake node. Credentials are left out of the
+(100 calls a day); connect it on every Stocklake node. Credentials are left out of the
 files on purpose: n8n selects the one you have, or asks you to pick.
 
 | Template | Trigger | What it does | Needs | Calls per run |

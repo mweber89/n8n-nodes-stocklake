@@ -351,7 +351,7 @@ test('estimate: the text gives the figure, warns above a free key and under 15 m
 	assert.doesNotMatch(hourly, /more often than/);
 
 	const frequent = estimateText({ event: 'rsi', symbols: 2, minutes: 5 });
-	assert.match(frequent, /More than|more than the 200/);
+	assert.match(frequent, /more than the 100 calls a day of a free account/);
 	assert.match(frequent, /more often than every 15 minutes/);
 
 	const exactly = estimateText({ event: 'rsi', symbols: 1, minutes: 15 });
@@ -1107,12 +1107,12 @@ test('node and README agree: insider purchases are free, and a free key reads fe
 	const insider = event.options.find((o) => o.value === 'insider');
 	assert.match(insider.description, /\bfree\b/);
 	assert.doesNotMatch(insider.description, /requires pro/i);
-	assert.match(insider.description, /5 newest filings per stock, Pro up to 50/);
+	assert.match(insider.description, /3 newest filings per stock, Pro up to 50/);
 
 	const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
 	assert.match(readme, /\| \*\*Insider Purchase\*\* [^\n]*\| Free \|/);
 	assert.match(readme, /Only \*\*New Signal\*\* needs Pro/);
-	assert.match(readme, /5 newest insider filings of the last 90 days per stock/);
+	assert.match(readme, /3 newest insider filings of the last 90 days per stock/);
 });
 
 // ====================================== the estimate field

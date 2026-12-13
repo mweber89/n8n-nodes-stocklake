@@ -8,7 +8,7 @@ import type { EventKind } from './events';
 
 /** Daily calls of a guest, a free and a Pro account. */
 export const GUEST_LIMIT = 25;
-export const FREE_LIMIT = 200;
+export const FREE_LIMIT = 100;
 export const PRO_LIMIT = 5000;
 
 /** Checks closer together than this get a warning. */

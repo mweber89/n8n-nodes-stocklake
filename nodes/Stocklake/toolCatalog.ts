@@ -119,7 +119,7 @@ export const TOOL_OPERATIONS: Record<string, ToolOperation> = {
 	'stock.getNews': {
 		summary: 'recent news headlines of one stock (Pro adds AI sentiment and summary)',
 		description:
-			'Recent news about ONE stock, newest first. A free key gets up to 5 plain headlines; Pro gets up to 50 articles with AI sentiment, summary and signal score. Use it for what is going on with a company. For market-wide news use the News Feed operation. Needs the ticker symbol.',
+			'Recent news about ONE stock, newest first. A free key gets up to 3 plain headlines; Pro gets up to 50 articles with AI sentiment, summary and signal score. Use it for what is going on with a company. For market-wide news use the News Feed operation. Needs the ticker symbol.',
 		args: {
 			symbol: SYMBOL,
 			limit: limit('Maximum number of articles to return'),
@@ -147,7 +147,7 @@ export const TOOL_OPERATIONS: Record<string, ToolOperation> = {
 	'stock.getFilings': {
 		summary: 'latest SEC 8-K filings of one stock, newest first',
 		description:
-			'The latest SEC 8-K filings of ONE stock, newest first, with what each covers. A free key gets the 5 most recent, Pro up to 25 with headline, summary and sentiment. Use it for material company events. Needs the ticker symbol.',
+			'The latest SEC 8-K filings of ONE stock, newest first, with what each covers. A free key gets the 3 most recent, Pro up to 25 with headline, summary and sentiment. Use it for material company events. Needs the ticker symbol.',
 		args: {
 			symbol: SYMBOL,
 			maxResults: limit('Maximum number of filings to return'),
@@ -245,7 +245,7 @@ export const TOOL_OPERATIONS: Record<string, ToolOperation> = {
 	'earnings.getCalendar': {
 		summary: 'upcoming earnings dates in the next days',
 		description:
-			'Upcoming earnings dates of tracked stocks in the next days. A free key gets the 5 largest companies, Pro all of them. Use it for who reports earnings this week. Free.',
+			'Upcoming earnings dates of tracked stocks in the next days. A free key gets the 3 largest companies, Pro all of them. Use it for who reports earnings this week. Free.',
 		args: {
 			days: days('How many days ahead to look, 1 to 30', 7),
 			limit: limit('Maximum number of companies to return', 20),

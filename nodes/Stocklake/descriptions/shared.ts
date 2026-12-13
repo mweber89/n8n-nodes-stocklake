@@ -1,7 +1,7 @@
 import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
 
 /** Stocklake's per-tool reference. Every tool has an anchor named after it. */
-export const DOCS_TOOLS_URL = 'https://stocklake.dev/docs/tools';
+export const DOCS_TOOLS_URL = 'https://www.stocklake.dev/docs/tools';
 
 /** `resource.operation` -> the Stocklake tool it calls. Used for the docs link in each
  * operation's description; test/operations.test.js checks it against ToolMapping so

@@ -2,7 +2,7 @@
 
 Stock market data in n8n, and a trigger that starts a workflow when something happens.
 
-[Stocklake](https://stocklake.dev) covers 3,500+ stocks and ETFs in the US, Europe and Asia: prices (delayed about 15 minutes), fundamentals, technical indicators, insider trades, SEC filings, earnings, news and macro data, plus Pro research and trade signals. This package adds two nodes to n8n:
+[Stocklake](https://www.stocklake.dev) covers 3,500+ stocks and ETFs in the US, Europe and Asia: prices (delayed about 15 minutes), fundamentals, technical indicators, insider trades, SEC filings, earnings, news and macro data, plus Pro research and trade signals. This package adds two nodes to n8n:
 
 - **Stocklake** — 25 operations in 9 resources. Lists come back as one item per row, so they go straight into Filter, Sort, Split In Batches or a spreadsheet. Three operations (Compare, Snapshot, Check Holdings) combine several calls and shape the result inside n8n. It also works as a tool for an AI agent.
 - **Stocklake Trigger** — a polling trigger with six events (a new signal, earnings coming up, a new SEC filing, an insider purchase, an RSI crossing, a price move). Each event fires once.
@@ -23,20 +23,20 @@ n8n-nodes-stocklake
 
 ## Credentials
 
-**On n8n Cloud, connect a credential.** Without one, the node runs as a guest, and guest calls are limited to 25 a day per network address. n8n Cloud sends many customers' requests from shared addresses, so that allowance is shared with other n8n users and can already be used up when you start. A free Stocklake account (OAuth2: sign in with an email link, nothing to copy) gives you your own 200 calls a day. If the guest limit is hit, the node's error says so and what to do. On a self-hosted n8n the guest limit is yours alone.
+**On n8n Cloud, connect a credential.** Without one, the node runs as a guest, and guest calls are limited to 25 a day per network address. n8n Cloud sends many customers' requests from shared addresses, so that allowance is shared with other n8n users and can already be used up when you start. A free Stocklake account (OAuth2: sign in with an email link, nothing to copy) gives you your own 100 calls a day. If the guest limit is hit, the node's error says so and what to do. On a self-hosted n8n the guest limit is yours alone.
 
-Credentials are otherwise **optional**. Without one, the node calls Stocklake as an unauthenticated guest (25 calls a day, free operations only). Once connected, either way below, it's 200 calls a day; a Pro account unlocks 5,000 calls a day plus the AI research operations. Current limits are on [stocklake.dev/docs#rate-limits](https://stocklake.dev/docs#rate-limits). The node's **Authentication** dropdown picks between the two:
+Credentials are otherwise **optional**. Without one, the node calls Stocklake as an unauthenticated guest (25 calls a day, free operations only). Once connected, either way below, it's 100 calls a day; a Pro account unlocks 5,000 calls a day plus the AI research operations. Current limits are on [stocklake.dev/docs#rate-limits](https://www.stocklake.dev/docs#rate-limits). The node's **Authentication** dropdown picks between the two:
 
-**OAuth2 (recommended)**: add a **Stocklake OAuth2 API** credential and click Connect. No key to copy or paste: your browser opens, you sign in with a magic link (or you're already signed in), and n8n handles the rest, including token refresh. Under the hood this uses n8n's Dynamic Client Registration support against Stocklake's own OAuth server, the same mechanism Claude and ChatGPT connectors use.
+**OAuth2 (recommended)**: add a **Stocklake OAuth2 API** credential and click Connect. No key to copy or paste: your browser opens, you sign in with an emailed link or a 6-digit code (or you're already signed in), and n8n handles the rest, including token refresh. Under the hood this uses n8n's Dynamic Client Registration support against Stocklake's own OAuth server, the same mechanism Claude and ChatGPT connectors use.
 
-**API key**: go to [stocklake.dev/login](https://stocklake.dev/login), enter your email, click the magic link, and your key is on the account page. Add a **Stocklake API** credential in n8n and paste it in. Useful if your n8n instance can't complete a browser-based OAuth flow (some headless or CI setups).
+**API key**: go to [stocklake.dev/login](https://www.stocklake.dev/login), enter your email, use the emailed link or 6-digit code, and your key is on the account page. Add a **Stocklake API** credential in n8n and paste it in. Useful if your n8n instance can't complete a browser-based OAuth flow (some headless or CI setups).
 
 ### Plans and limits
 
 | Plan | Calls a day | Operations |
 |---|---|---|
 | Guest (no credential) | 25 per network address | Free operations: Stock: Get / Get Many / Compare / Snapshot / Get History / Get News / Get Insider Activity / Get Financials / Get Filings / Get Activity · Portfolio: Check Holdings · Market: Get Movers / Get Pulse / Get Economic Calendar · Earnings: Get Calendar · Screener: Screen Stocks |
-| Free | 200 | Same operations as guest |
+| Free | 100 | Same operations as guest |
 | Pro | 5,000 | All of the above (with more on some: the AI read on Get Insider Activity, five years and quarterly statements on Get Financials, summaries on Get Filings, the content of each Get Activity item, a longer Get Economic Calendar window), plus: Stock: Get Research / Get Indicator History / Get Analyst Trend · Market: Get Assessment · Sector: Get Intelligence · Earnings: Get Intelligence · News: Get Feed · Signal: Get Many · Watchlist: Get |
 
 A Pro-only operation called without a Pro key returns a clear error explaining what's needed. The node doesn't hide these operations: Stocklake's philosophy is "data is free, intelligence is Pro", and it's useful to see what's available before upgrading.
@@ -45,17 +45,17 @@ Calls are counted as the API bills them: list operations (Get Many, Screen Stock
 
 ## Resources and operations
 
-Stocklake offers 22 tools: 13 available without Pro and 9 that need it. Version 2 of the node exposes all 25 (16 free, 9 Pro) operations in 9 resources: the 22 tools and three operations that combine several calls (Compare, Snapshot, Check Holdings). Each operation links to its reference page:
+Stocklake offers 23 tools: 13 available without Pro and 10 that need it. Version 2 of the node exposes 25 operations (16 free, 9 Pro) in 9 resources: 22 of the tools and three operations that combine several calls (Compare, Snapshot, Check Holdings). The 23rd tool, `update_watchlist` (Pro), is the only one that changes anything (it adds and removes symbols on your Stocklake watchlist). The node does not offer it, so no workflow or AI agent can change a watchlist through this node; use n8n's MCP Client node if you want that. Each operation links to its reference page:
 
-- **Stock** ([reference](https://stocklake.dev/docs/tools#get_stock)): Get, Get Many (batch, up to 25 symbols), Get History, Get News, Get Research, Get Indicator History, Get Insider Activity, Get Financials ([reference](https://stocklake.dev/docs/tools#get_stock_financials); balance sheet, income statement and cash flow, latest year free, 5 years and quarterly on Pro), Get Filings ([reference](https://stocklake.dev/docs/tools#get_stock_filings); SEC 8-K filings, summaries on Pro), Get Activity ([reference](https://stocklake.dev/docs/tools#get_stock_activity); one timeline of news, filings, insider trades, earnings, analyst changes and setups), Get Analyst Trend ([reference](https://stocklake.dev/docs/tools#get_analyst_trend); Pro), plus Compare and Snapshot (see [Combined operations](#combined-operations-version-2))
-- **Portfolio** (built on [get_stocks](https://stocklake.dev/docs/tools#get_stocks)): Check Holdings
-- **Screener** ([reference](https://stocklake.dev/docs/tools#get_screener)): Screen Stocks (filter and rank the universe by sector, RSI, market cap, analyst rating, AI score and more)
-- **Market** ([reference](https://stocklake.dev/docs/tools#get_market_pulse)): Get Pulse (VIX, Fear & Greed, breadth), Get Movers, Get Assessment (AI macro regime), Get Economic Calendar ([reference](https://stocklake.dev/docs/tools#get_economic_calendar); rate decisions, CPI, GDP, payrolls)
-- **Sector** ([reference](https://stocklake.dev/docs/tools#get_sector_intelligence)): Get Intelligence (one sector, or all 11 as a rotation view)
-- **Earnings** ([reference](https://stocklake.dev/docs/tools#get_earnings_calendar)): Get Calendar, Get Intelligence (AI-scored upcoming earnings)
-- **News** ([reference](https://stocklake.dev/docs/tools#get_news_feed)): Get Feed (market-wide AI-flagged news briefing)
-- **Signal** ([reference](https://stocklake.dev/docs/tools#get_signals)): Get Many (the AI-screened trade-idea queue)
-- **Watchlist** ([reference](https://stocklake.dev/docs/tools#get_watchlist)): Get (your starred symbols on stocklake.dev, with the latest data)
+- **Stock** ([reference](https://www.stocklake.dev/docs/tools#get_stock)): Get, Get Many (batch, up to 25 symbols), Get History, Get News, Get Research, Get Indicator History, Get Insider Activity, Get Financials ([reference](https://www.stocklake.dev/docs/tools#get_stock_financials); balance sheet, income statement and cash flow, latest year free, 5 years and quarterly on Pro), Get Filings ([reference](https://www.stocklake.dev/docs/tools#get_stock_filings); SEC 8-K filings, summaries on Pro), Get Activity ([reference](https://www.stocklake.dev/docs/tools#get_stock_activity); one timeline of news, filings, insider trades, earnings, analyst changes and setups), Get Analyst Trend ([reference](https://www.stocklake.dev/docs/tools#get_analyst_trend); Pro), plus Compare and Snapshot (see [Combined operations](#combined-operations-version-2))
+- **Portfolio** (built on [get_stocks](https://www.stocklake.dev/docs/tools#get_stocks)): Check Holdings
+- **Screener** ([reference](https://www.stocklake.dev/docs/tools#get_screener)): Screen Stocks (filter and rank the universe by sector, RSI, market cap, analyst rating, AI score and more)
+- **Market** ([reference](https://www.stocklake.dev/docs/tools#get_market_pulse)): Get Pulse (VIX, Fear & Greed, breadth), Get Movers, Get Assessment (AI macro regime), Get Economic Calendar ([reference](https://www.stocklake.dev/docs/tools#get_economic_calendar); rate decisions, CPI, GDP, payrolls)
+- **Sector** ([reference](https://www.stocklake.dev/docs/tools#get_sector_intelligence)): Get Intelligence (one sector, or all 11 as a rotation view)
+- **Earnings** ([reference](https://www.stocklake.dev/docs/tools#get_earnings_calendar)): Get Calendar, Get Intelligence (AI-scored upcoming earnings)
+- **News** ([reference](https://www.stocklake.dev/docs/tools#get_news_feed)): Get Feed (market-wide AI-flagged news briefing)
+- **Signal** ([reference](https://www.stocklake.dev/docs/tools#get_signals)): Get Many (the AI-screened trade-idea queue)
+- **Watchlist** ([reference](https://www.stocklake.dev/docs/tools#get_watchlist)): Get (your starred symbols on stocklake.dev, with the latest data)
 
 The **Symbol** field on single-stock operations is a Resource Locator: search by company name or ticker ("From List", backed by Stocklake's public autocomplete, no key needed), or type a ticker directly ("By Ticker"). With nothing typed, the list also shows your watchlist.
 
@@ -124,7 +124,7 @@ A second node, **Stocklake Trigger**, starts a workflow when something happens. 
 
 Every item has an `event` field (`signal.new`, `earnings.upcoming`, `filing.new`, `insider.purchase`, `rsi.crossed`, `price.moved`) next to the data of the event. An RSI item carries `rsi`, `previous_rsi`, `threshold` and `direction`; a price item `change_pct`, `prev_close`, `direction` and `threshold_pct`; an earnings item `days_until`.
 
-**Plans.** Only **New Signal** needs Pro. **Insider Purchase** works with a free key, but a free key reads less: the 5 newest insider filings of the last 90 days per stock (buys and sales together), where Pro reads up to 50. For a stock with many filings a free key can therefore miss a purchase that newer filings push out of the five before the next check.
+**Plans.** Only **New Signal** needs Pro. **Insider Purchase** works with a free key, but a free key reads less: the 3 newest insider filings of the last 90 days per stock (buys and sales together), where Pro reads up to 50. For a stock with many filings a free key can therefore miss a purchase that newer filings push out of the three before the next check.
 
 **Symbols.** Signals look at every stock unless you give a list; the other events take a **Manual List** or **My Watchlist** (Pro). Filings and insider purchases are read one request per stock, so they take at most 25 stocks; the others up to 100.
 
@@ -215,7 +215,7 @@ When a free or guest credential gets a response with fields left out, the node a
 
 ## How it talks to Stocklake
 
-The nodes call Stocklake's MCP endpoint, which is Stocklake's only public API (there is no separate REST API). It is the same endpoint Claude and ChatGPT use, documented at [api.stocklake.dev/llms.txt](https://api.stocklake.dev/llms.txt) and [stocklake.dev/docs](https://stocklake.dev/docs). Every parameter of the node maps onto a parameter of one tool there, with the defaults, limits and plan gating the tool has. The package has no runtime dependencies. The notes for n8n's reviewers are in [`docs/resubmission.md`](./docs/resubmission.md).
+The nodes call Stocklake's MCP endpoint, which is Stocklake's only public API (there is no separate REST API). It is the same endpoint Claude and ChatGPT use, documented at [api.stocklake.dev/llms.txt](https://api.stocklake.dev/llms.txt) and [stocklake.dev/docs](https://www.stocklake.dev/docs). Every parameter of the node maps onto a parameter of one tool there, with the defaults, limits and plan gating the tool has. The package has no runtime dependencies. The notes for n8n's reviewers are in [`docs/resubmission.md`](./docs/resubmission.md).
 
 ## Development
 
@@ -227,9 +227,9 @@ Tested with n8n 2.x and the Streamable HTTP transport of Stocklake's endpoint. R
 
 ## Resources
 
-- [Stocklake node documentation](https://stocklake.dev/n8n)
+- [Stocklake node documentation](https://www.stocklake.dev/n8n)
 - [n8n community nodes documentation](https://docs.n8n.io/integrations/community-nodes/)
-- [Stocklake documentation](https://stocklake.dev/docs)
+- [Stocklake documentation](https://www.stocklake.dev/docs)
 - [Stocklake agent guide (llms.txt)](https://api.stocklake.dev/llms.txt)
 - [Changelog](./CHANGELOG.md)
 

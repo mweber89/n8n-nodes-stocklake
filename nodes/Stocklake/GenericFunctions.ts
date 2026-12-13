@@ -97,7 +97,7 @@ function describeApiError(
 		const note = (body.preview_note as string) ?? (body.tell_your_user as string);
 		return {
 			message:
-				'This operation requires a Stocklake Pro account. Upgrade at https://stocklake.dev/account — Pro is enabled on the account, so your existing credential keeps working and needs no reconnect.',
+				'This operation requires a Stocklake Pro account. Upgrade at https://www.stocklake.dev/account — Pro is enabled on the account, so your existing credential keeps working and needs no reconnect.',
 			description: [
 				`Plan needed: Pro. A free account or a guest cannot run ${context?.toolName ?? 'this operation'}.`,
 				note,
@@ -224,7 +224,7 @@ export function httpFailure(error: unknown): HttpFailure {
 }
 
 const CREDENTIAL_HELP =
-	'Open the node, set Authentication, and add a Stocklake credential: OAuth2 (sign in with an email link, no key to copy) or an API key from https://stocklake.dev/login. A free account has its own 200 calls a day.';
+	'Open the node, set Authentication, and add a Stocklake credential: OAuth2 (sign in with an emailed link or 6-digit code, no key to copy) or an API key from https://www.stocklake.dev/login. A free account has its own 100 calls a day.';
 
 /**
  * Turns the API's three different 401 answers, and its 429, into messages an n8n user can
@@ -271,7 +271,7 @@ export function describeAuthFailure(
 		return {
 			message: 'Stocklake rejected the API key: it is invalid or switched off.',
 			description: credentialAttached
-				? 'Check the key in the Stocklake API credential, or create a new one at https://stocklake.dev/account. Using OAuth2 instead avoids keys altogether.'
+				? 'Check the key in the Stocklake API credential, or create a new one at https://www.stocklake.dev/account. Using OAuth2 instead avoids keys altogether.'
 				: CREDENTIAL_HELP,
 		};
 	}
@@ -363,7 +363,7 @@ export function describeRateLimit(
 		const calls = limit.limit === undefined ? '' : ` (${limit.limit} calls a day)`;
 		return {
 			message: `${named ? apiText : `Daily limit reached${calls}`}. Resets at 00:00 UTC.`,
-			description: `The node did not retry, because waiting does not help before the reset.${hoursUntil(limit.resetAt)} Run the workflow again after 00:00 UTC, spread the calls over more days, or use a plan with a higher daily allowance (https://stocklake.dev/account).`,
+			description: `The node did not retry, because waiting does not help before the reset.${hoursUntil(limit.resetAt)} Run the workflow again after 00:00 UTC, spread the calls over more days, or use a plan with a higher daily allowance (https://www.stocklake.dev/account).`,
 			stopsRun: true,
 		};
 	}

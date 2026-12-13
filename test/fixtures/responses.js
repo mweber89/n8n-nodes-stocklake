@@ -108,7 +108,7 @@ const responses = {
 			count: 1,
 			limit: 10,
 			status: 'ok',
-			items_note: 'Free returns the 5 most recent filings',
+			items_note: 'Free returns the 3 most recent filings',
 			items: [
 				{ accession: '0000320193-26-000024', symbol: 'AAPL', company: 'Apple Inc.', filed_at: '2026-11-02T16:30:23-05:00', date: 'Nov 2, 2026', time: '16:30 ET', date_et: '2026-11-02', session: 'After close', title: 'Apple: earnings results (SEC 8-K)', items: ['Results of operations'], sec_url: 'https://www.sec.gov/x', relevance: 90, summary: 'sum', headline: 'head', sentiment: 'Positive' },
 			],

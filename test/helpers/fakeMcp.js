@@ -21,7 +21,7 @@
  *   `{ __toolError: text, __remaining: n }` also reports n as x-ratelimit-remaining, as
  *   the real server does on a refusal at the limit (HTTP 200, isError, headers kept).
  */
-function createFakeMcp(tools = {}, { dailyLimit = 200, search = () => [] } = {}) {
+function createFakeMcp(tools = {}, { dailyLimit = 100, search = () => [] } = {}) {
 	const calls = [];
 	const searches = [];
 	const timeouts = [];
