@@ -1,8 +1,7 @@
 # Stocklake logo
 
 The Stocklake mark: a candlestick reflected in a waterline. Same glyph as the
-live favicon at `stocklake.dev` (`mcpserver/external/web/favicon.svg`), just
-plated onto a rounded tile so it works as a standalone icon.
+favicon of www.stocklake.dev, just plated onto a rounded tile so it works as a standalone icon.
 
 Two tile variants, matching the site's real light/dark accent tokens
 (`--accent: #3d5f82` light mode, `--accent: #6f9bc9` dark mode) — the tile

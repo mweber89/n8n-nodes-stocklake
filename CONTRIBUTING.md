@@ -180,8 +180,7 @@ the lists that ship with the node.
   credential called "Stocklake account" and tickers, never your own watchlist). The README
   links them by their raw GitHub address, so they show on the npm page too.
 - A release changes `package.json` and `package-lock.json` (`npm version X.Y.Z
-  --no-git-tag-version`), `CHANGELOG.md`, and for a verified-node submission
-  `docs/resubmission.md`.
+  --no-git-tag-version`) and `CHANGELOG.md`.
 
 ## Before and after publishing
 

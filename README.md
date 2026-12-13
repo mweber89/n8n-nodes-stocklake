@@ -215,7 +215,7 @@ When a free or guest credential gets a response with fields left out, the node a
 
 ## How it talks to Stocklake
 
-The nodes call Stocklake's MCP endpoint, which is Stocklake's only public API (there is no separate REST API). It is the same endpoint Claude and ChatGPT use, documented at [api.stocklake.dev/llms.txt](https://api.stocklake.dev/llms.txt) and [stocklake.dev/docs](https://www.stocklake.dev/docs). Every parameter of the node maps onto a parameter of one tool there, with the defaults, limits and plan gating the tool has. The package has no runtime dependencies. The notes for n8n's reviewers are in [`docs/resubmission.md`](./docs/resubmission.md).
+The nodes call Stocklake's MCP endpoint, which is Stocklake's only public API (there is no separate REST API). It is the same endpoint Claude and ChatGPT use, documented at [api.stocklake.dev/llms.txt](https://api.stocklake.dev/llms.txt) and [stocklake.dev/docs](https://www.stocklake.dev/docs). Every parameter of the node maps onto a parameter of one tool there, with the defaults, limits and plan gating the tool has. The package has no runtime dependencies.
 
 ## Development
 
